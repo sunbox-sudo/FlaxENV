@@ -60,5 +60,4 @@ _man-pages_configure() {
 stage_run() {
 	_man-pages_install_packages
 	_man-pages_configure
-	# reboot_request "TODO: reason, only if this stage really needs one"
 }
