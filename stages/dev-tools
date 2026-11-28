@@ -82,8 +82,8 @@ _dev-tools_keyd_configure() {
 }
 
 _dev-tools_keyd_start(){
-	log_run sudo keyd reload
 	log_run sudo systemctl enable --now keyd
+	log_run sudo keyd reload
 }
 
 # -----------------------------------------------------------------------------
