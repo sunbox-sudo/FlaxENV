@@ -35,7 +35,7 @@ _dev-tools_install_packages() {
 # _dev-tools_zsh_configure
 # 	Configure enviorment to use zsh with plugins.
 # -----------------------------------------------------------------------------
-_dev-tools_configure_zsh() {
+_dev-tools_zsh_configure() {
 	local wantedShellPath='/usr/bin/zsh'
 	grep -qx "$wantedShellPath" /etc/shells ||
 		log_die "${wantedShellPath} not in /etc/shells"
