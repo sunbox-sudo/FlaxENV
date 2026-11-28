@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# =============================================================================
+# stages/man-pages - template for a FedoraENV stage
+# =============================================================================
+# HOW A STAGE RUNS
+#   fedora-env SOURCES this file and then calls stage_run. It has already
+#   printed the stage heading, so do not print one yourself.
+#   Everything from lib/ is available: log_*, check_*, pkg_*, reboot_*.
+#   Per-machine settings from the profile (e.g. HAS_NVIDIA=0) are plain
+#   variables here.
+#
+# RULES FOR A GOOD STAGE
+#   - Idempotent: running it twice must give the same result and no errors.
+#     Check before you change something, skip with a log_info when it is done.
+#   - Define ONLY functions at the top level. Nothing runs when sourced.
+#   - stage_run is the one entry point. Put real work in helper functions
+#     named _man-pages_something, because all stages share one namespace.
+#   - Use "local" for variables inside functions.
+#   - Run commands that write output through log_run, so they land in the log.
+#   - Stop with log_die when the stage cannot continue. Do not carry on half done.
+#   - Need a reboot afterwards? reboot_request "why".
+#   - Do not call "exit" and do not change "set -e". The main script owns both.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# _man-pages_install_packages
+#   Example helper: install what the stage needs. pkg_install skips packages
+#   that are already installed.
+# -----------------------------------------------------------------------------
+_man-pages_install_packages() {
+	pkg_install man-db man-pages
+}
+
+# -----------------------------------------------------------------------------
+# _man-pages_configure
+#   Make sure pacman does not skip man pages. Comments out any NoExtract line
+#   that mentions usr/share/man. A backup is kept on the first change.
+# -----------------------------------------------------------------------------
+_man-pages_configure() {
+	local conf='/etc/pacman.conf'
+	local pattern='^[[:space:]]*NoExtract[[:space:]]*=.*usr/share/man'
+
+	if ! grep -qE "$pattern" "$conf"; then
+		log_info "pacman.conf does not block man pages"
+		return 0
+	fi
+
+	log_info "Enabling man pages in ${conf}"
+	[[ -f "${conf}.bak" ]] || log_run sudo cp "$conf" "${conf}.bak" \
+		|| log_die "Could not back up ${conf}"
+	log_run sudo sed -i -E "s|(${pattern})|#\1|" "$conf" \
+		|| log_die "Could not edit ${conf}"
+}
+
+# -----------------------------------------------------------------------------
+# stage_run
+#   The entry point fedora-env calls. Keep it short: it just calls the helpers
+#   in order, so it reads like a table of contents.
+# -----------------------------------------------------------------------------
+stage_run() {
+	_man-pages_install_packages
+	_man-pages_configure
+	# reboot_request "TODO: reason, only if this stage really needs one"
+}
