@@ -73,7 +73,7 @@ _dev-tools_keyd_configure() {
 			" config folder for chesmoi"
 
 	[[ -f "${target}/default.conf" ]] \
-		&& log_debug "Symlink file exist"
+		&& log_debug "Symlink file exist" \
 		|| log_die "symlink don't exixt thus failed to be created"
 
 	[[ -L "${target}/default.conf" ]] \
