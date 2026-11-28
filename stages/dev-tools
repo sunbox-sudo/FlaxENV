@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# =============================================================================
+# stages/dev-tools - install most of developer tools I use.
+# =============================================================================
+# HOW A STAGE RUNS
+#   flax-env SOURCES this file and then calls stage_run. It has already
+#   printed the stage heading, so do not print one yourself.
+#   Everything from lib/ is available: log_*, check_*, pkg_*, reboot_*.
+#   Per-machine settings from the profile (e.g. HAS_NVIDIA=0) are plain
+#   variables here.
+#
+# RULES FOR A GOOD STAGE
+#   - Idempotent: running it twice must give the same result and no errors.
+#     Check before you change something, skip with a log_info when it is done.
+#   - Define ONLY functions at the top level. Nothing runs when sourced.
+#   - stage_run is the one entry point. Put real work in helper functions
+#     named _dev-tools_something, because all stages share one namespace.
+#   - Use "local" for variables inside functions.
+#   - Run commands that write output through log_run, so they land in the log.
+#   - Stop with log_die when the stage cannot continue. Do not carry on half
+#     done.
+#   - Need a reboot afterwards? reboot_request "why".
+#   - Do not call "exit" and do not change "set -e". The main script owns both.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# _dev-tools_install_packages
+#   pkg_install skips packages that are already installed.
+# -----------------------------------------------------------------------------
+_dev-tools_install_packages() {
+	pkg_install tmux kitty zsh keyd less
+}
+
+# -----------------------------------------------------------------------------
+# _dev-tools_zsh_configure
+# 	Configure enviorment to use zsh with plugins.
+# -----------------------------------------------------------------------------
+_dev-tools_configure_zsh() {
+	local wantedShellPath='/usr/bin/zsh'
+	grep -qx "$wantedShellPath" /etc/shells ||
+		log_die "${wantedShellPath} not in /etc/shells"
+
+	if [[ "$SHELL" == "$wantedShellPath" ]]; then
+		log_info "${wantedShellPath} is already login shell"
+	else
+		if test -x "$wantedShellPath"; then
+			log_run sudo chsh -s "$wantedShellPath" "$USER"
+			log_info "The shell change only take effect after a"\
+				"relogin"
+		else
+			log_die "${wantedShellPath} dosn't exit."
+		fi
+	fi
+}
+
+# -----------------------------------------------------------------------------
+# _dev-tools_configure_zsh
+# 	Configure enviorment to use zsh with plugins.
+# -----------------------------------------------------------------------------
+_dev-tools_keyd_configure() {
+	local src="${HOME}/.FlaxENV/manualDotfiles/keyd/"
+	local target="/etc/keyd"
+
+	if [[ -f "${target}/default.conf" ]]; then
+		log_info "Already installed: ${target}"
+		return 0
+	fi
+
+	log_info "Configuring ${target}"
+	log_run sudo mkdir -p "$target" || log_die "Could not create ${target}"
+	log_run sudo ln -sfn "${src}default.conf" "${target}/default.conf" \
+		|| log_die "Could not create a symlink from repos dotfiles to"\
+			" config folder for chesmoi"
+
+	[[ -f "${target}/default.conf" ]] \
+		&& log_debug "Symlink file exist"
+		|| log_die "symlink don't exixt thus failed to be created"
+
+	[[ -L "${target}/default.conf" ]] \
+		&& log_debug "symlink work as expected" \
+		|| log_die "symlink exixt but dangel (isn't linked to anything)"
+}
+
+_dev-tools_keyd_start(){
+	log_run sudo keyd reload
+	log_run sudo systemctl enable --now keyd
+}
+
+# -----------------------------------------------------------------------------
+# stage_run
+#   The entry point flax-env calls. Keep it short: it just calls the helpers
+#   in order, so it reads like a table of contents.
+# -----------------------------------------------------------------------------
+stage_run() {
+	_dev-tools_install_packages
+	_dev-tools_zsh_configure
+	_dev-tools_keyd_configure
+	_dev-tools_keyd_start
+}
