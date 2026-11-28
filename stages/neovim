@@ -34,7 +34,7 @@
 #   installed.
 # -----------------------------------------------------------------------------
 _neovim_install_packages() {
-  pkg_install neovim luarocks
+  pkg_install neovim luarockt unzip tar fd ripgrep base-devel git ttf-jetbrains-mono-nerd
 }
 
 # -----------------------------------------------------------------------------
@@ -44,5 +44,4 @@ _neovim_install_packages() {
 # -----------------------------------------------------------------------------
 stage_run() {
   _neovim_install_packages
-  # reboot_request "TODO: reason, only if this stage really needs one"
 }
