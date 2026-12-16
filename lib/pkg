@@ -74,7 +74,7 @@ pkg_install() {
 # -----------------------------------------------------------------------------
 pkg_update() {
 	log_info "Updating the system (pacman upgrade)..."
-	if ! log_run sudo pacman -Syu; then
+	if ! log_run sudo pacman -Syu --noconfirm; then
 		log_die "System update failed."
 	fi
 	return 0
