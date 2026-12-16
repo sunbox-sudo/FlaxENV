@@ -15,8 +15,7 @@
 #   Per-machine settings from the profile (e.g. HAS_NVIDIA=0) are plain
 #   variables here.
 #
-# RULES FOR A GOOD STAGE
-#   - Idempotent: running it twice must give the same result and no errors.
+# RULES FOR A GOOD STAGE - Idempotent: running it twice must give the same result and no errors.
 #     Check before you change something, skip with a log_info when it is done.
 #   - Define ONLY functions at the top level. Nothing runs when sourced.
 #   - stage_run is the one entry point. Put real work in helper functions
@@ -58,8 +57,8 @@ _neovim_install_configure() {
 		${HOME}/.local/state/nvim \
 		${HOME}/.cache/nvim
 
-	git clone https://github.com/LazyVim/starter ~/.config/nvim
-	rm -rf ~/.config/nvim/.git
+	# git clone https://github.com/LazyVim/starter ~/.config/nvim
+	# rm -rf ~/.config/nvim/.git
 }
 
 # -----------------------------------------------------------------------------
