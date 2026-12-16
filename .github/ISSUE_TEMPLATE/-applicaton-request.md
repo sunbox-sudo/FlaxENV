@@ -2,7 +2,7 @@
 name: " Applicaton request"
 about: Suggest a aplication and config for this installer
 title: "[App req]"
-labels: Application request
+labels: Application
 assignees: ''
 type: Feature
 
