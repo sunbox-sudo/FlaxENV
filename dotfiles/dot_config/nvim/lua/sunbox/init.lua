@@ -1,24 +1,24 @@
-require("sunbox.set")
-require("sunbox.remap")
-require("sunbox.lazy_init")
-
--- ts (tabstop)
--- Uses https://github.com/bahamas10/tabstop for change tabstops.
-local indent_file = vim.fn.expand("~/.vimrc.indent")
-if vim.fn.filereadable(indent_file) == 1 then
-	vim.cmd("source " .. indent_file)
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not vim.uv.fs_stat(lazypath) then
+	vim.fn.system({
+		"git",
+		"clone",
+		"--filter=blob:none",
+		"https://github.com/folke/lazy.nvim.git",
+		"--branch=stable",
+		lazypath,
+	})
 end
 
--- Easy mode
--- A easy mode for new vim triggerd by :Easy (for other pepole)
-vim.api.nvim_create_user_command("Easy", function()
-	vim.opt.insertmode = true
-end, {})
+vim.opt.rtp:prepend(lazypath)
 
--- folding regions
--- Enable treesitter folding (required for function folding)
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
-vim.opt.foldenable = true
-vim.opt.foldlevel = 99
-vim.opt.foldlevelstart = 99
+-- Set leader keys BEFORE lazy.setup
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+require("lazy").setup({
+	spec = {
+		{ import = "sunbox.lazy" },
+	},
+	change_detection = { notify = false },
+})
