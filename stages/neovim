@@ -53,10 +53,13 @@ _neovim_install_packages() {
 # -----------------------------------------------------------------------------
 _neovim_install_configure() {
 	rm -rf \
-	${HOME}/.config/nvim  \
-	${HOME}/.local/share/nvim \
-	${HOME}/.local/state/nvim \
-	${HOME}/.cache/nvim
+		${HOME}/.config/nvim  \
+		${HOME}/.local/share/nvim \
+		${HOME}/.local/state/nvim \
+		${HOME}/.cache/nvim
+
+	git clone https://github.com/LazyVim/starter ~/.config/nvim
+	rm -rf ~/.config/nvim/.git
 }
 
 # -----------------------------------------------------------------------------
