@@ -52,7 +52,7 @@ _neovim_install_packages() {
 # -----------------------------------------------------------------------------
 _neovim_install_configure() {
 	local src="${CUSTOM_ENV_HOME}/dotfiles/nvim"
-	local dest="${CUSTOM_ENV_HOME}/.config/nvim"
+	local dest="${HOME}/.config/nvim"
 
 	if [[ -L "${dest}" && "$(readlink -f "${dest}")" == "$(readlink -f "${src}")" ]]; then
 		log_info "nvim config already linked, skipping"
