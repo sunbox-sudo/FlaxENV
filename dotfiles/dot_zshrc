@@ -89,6 +89,7 @@ alias free='free -h'
 ## ----- system -----
 alias ports='ss -tulpn'
 alias myip='curl -sS https://ysap.sh/ip'
+alias reloadZsh='source ~/.zshrc'
 
 # --------------- Commands ---------------
 # User added commands
