@@ -40,7 +40,7 @@ return {
                 "clangd", -- C
                 "rust_analyzer", -- Rust
                 -- "omnisharp", -- C#
-                "pyright", -- Python (types, completion)
+                "basedpyright", -- Python (types, completion)
                 "ruff", -- Python (linting)
             },
             handlers = {
