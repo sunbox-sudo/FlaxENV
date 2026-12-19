@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+SESSION="ArchENV"
+DIR="/home/sunbox/workspace/projects/ArchENV"
+
+# Create the session (detached) if it doesn't exist
+if ! tmux has-session -t "$SESSION" 2>/dev/null; then
+
+	# (0) GIT & new session
+	tmux new-session -d -s "$SESSION" -c "$DIR" -n "git"
+
+	G="git -c color.ui=always"
+
+	# bottom shell first, so it spans the full width
+	P_TOP=$(tmux display -p -t "$SESSION:git" '#{pane_id}')
+	P_SHELL=$(tmux split-window -v -l 25% -t "$P_TOP" -c "$DIR" -P -F '#{pane_id}')
+
+	# split the top area into left and right
+	P_RIGHT=$(tmux split-window -h -l 50% -t "$P_TOP" -c "$DIR" -P -F '#{pane_id}')
+
+	# left column: status (top), branches (bottom)
+	P_STATUS="$P_TOP"
+	P_BRANCH=$(tmux split-window -v -l 50% -t "$P_STATUS" -c "$DIR" -P -F '#{pane_id}')
+
+	# right column: graph log (top), last commit + today (bottom)
+	P_LAST=$(tmux split-window -v -l 40% -t "$P_RIGHT" -c "$DIR" -P -F '#{pane_id}')
+
+	tmux send-keys -t "$P_STATUS" "watch -t -c -n 2 '$G status -sb'" C-m
+	tmux send-keys -t "$P_BRANCH" "watch -t -c -n 5 '$G branch -vv; echo; $G remote -v'" C-m
+	tmux send-keys -t "$P_RIGHT"  "watch -t -c -n 5 '$G log --graph --oneline --decorate --all -n 20'" C-m
+	tmux send-keys -t "$P_LAST"   "watch -t -c -n 5 '$G show --stat --oneline HEAD; echo; echo TODAY:; $G log --since=midnight --oneline'" C-m
+
+	# focus the shell pane, ready to type
+	tmux select-pane -t "$P_SHELL"
+
+	# (1) EDITOR
+	tmux new-window  -t "$SESSION" -c "$DIR" -n "editor"
+	tmux send-keys -t "$SESSION:editor" "nvim ." C-m
+
+	# (2) LOCAL
+	tmux new-window  -t "$SESSION" -c "$DIR" -n "local"
+
+	# (3) REMOTE
+	tmux new-window  -t "$SESSION" -c "$DIR" -n "remote"
+	tmux send-keys -t "$SESSION:remote" "sshpass -p 'sudouser' ssh sudouser@vsock%4" C-m
+
+	# (4) DOCS
+	tmux new-window  -t "$SESSION" -c "$DIR" -n "docs"
+
+	# Select start window
+	tmux select-window -t "$SESSION:remote"
+fi
+
+# Attach (or switch, if already inside tmux)
+if [ -n "$TMUX" ]; then
+	exec tmux switch-client -t "$SESSION"
+else
+	exec tmux attach -t "$SESSION"
+fi

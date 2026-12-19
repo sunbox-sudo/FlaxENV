@@ -61,7 +61,7 @@ _chezmoi_configure() {
 #   update and aplays all chezmoi files
 # -----------------------------------------------------------------------------
 _chezmoi_apply(){
-  log_run chezmoi apply || log_die "could not aplly chezmoi"
+  log_run chezmoi apply --force || log_die "could not aplly chezmoi"
 }
 
 # -----------------------------------------------------------------------------

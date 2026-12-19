@@ -9,14 +9,13 @@
 #   The leading underscore keeps this template from ever being run by mistake.
 #
 # HOW A STAGE RUNS
-#   fedora-env SOURCES this file and then calls stage_run. It has already
+#   flax-env SOURCES this file and then calls stage_run. It has already
 #   printed the stage heading, so do not print one yourself.
 #   Everything from lib/ is available: log_*, check_*, pkg_*, reboot_*.
 #   Per-machine settings from the profile (e.g. HAS_NVIDIA=0) are plain
 #   variables here.
 #
-# RULES FOR A GOOD STAGE
-#   - Idempotent: running it twice must give the same result and no errors.
+# RULES FOR A GOOD STAGE - Idempotent: running it twice must give the same result and no errors.
 #     Check before you change something, skip with a log_info when it is done.
 #   - Define ONLY functions at the top level. Nothing runs when sourced.
 #   - stage_run is the one entry point. Put real work in helper functions
@@ -34,15 +33,41 @@
 #   installed.
 # -----------------------------------------------------------------------------
 _neovim_install_packages() {
-  pkg_install neovim luarocks
+	pkg_install \
+		neovim \
+		luarocks \
+		unzip \
+		tar \
+		fd \
+		ripgrep \
+		base-devel \
+		git \
+		ttf-jetbrains-mono-nerd
+}
+
+# -----------------------------------------------------------------------------
+# _neovim_install_packages
+#   Install what the stage needs. pkg_install skips packages that are already
+#   installed.
+# -----------------------------------------------------------------------------
+_neovim_install_configure() {
+	local src="${CUSTOM_ENV_HOME}/dotfiles/nvim"
+	local dest="${HOME}/.config/nvim"
+
+	if [[ -L "${dest}" && "$(readlink -f "${dest}")" == "$(readlink -f "${src}")" ]]; then
+		log_info "nvim config already linked, skipping"
+		return 0
+	fi
+
+	log_run mkdir -p "${HOME}/.config"
 }
 
 # -----------------------------------------------------------------------------
 # stage_run
 #   The entry point fedora-env calls. Keep it short: it just calls the helpers
-#   in order, so it reads like a table of contents.
+# fedora  in order, so it reads like a table of contents.
 # -----------------------------------------------------------------------------
 stage_run() {
-  _neovim_install_packages
-  # reboot_request "TODO: reason, only if this stage really needs one"
+	_neovim_install_packages
+	_neovim_install_configure
 }
