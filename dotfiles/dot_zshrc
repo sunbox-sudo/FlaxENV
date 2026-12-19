@@ -1,13 +1,4 @@
-# Lines configured by zsh-newuser-install
-HISTFILE=~/.histfile
-HISTSIZE=5000
-SAVEHIST=5000
-setopt nomatch notify
-unsetopt autocd beep
-setopt HIST_IGNORE_DUPS
-setopt SHARE_HISTORY
-bindkey -e
-# End of lines configured by zsh-newuser-install
+# --------------- IDK ---------------
 # The following lines were added by compinstall
 zstyle :compinstall filename '/home/sudouser/.zshrc'
 
@@ -15,9 +6,49 @@ autoload -Uz compinit
 compinit
 # End of lines added by compinstall
 
-# --------------- Standards ---------------
-export EDITOR=nvim
-export VISUAL=nvim
+# --------------- Shell options ---------------
+
+## ----- Histroty -----
+HISTFILE=~/.histfile
+HISTSIZE=5000
+SAVEHIST=5000
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
+setopt SHARE_HISTORY
+
+## ----- Other -----
+bindkey -e
+setopt EXTENDED_GLOB
+setopt SHARE_HISTORY
+setopt nomatch notify
+unsetopt autocd beep
+
+# --------------- ENV-vars ---------------
+export EDITOR='nvim'
+export VISUAL='nvim'
+export MANPAGER='less'
+export PAGER='less'
+export TZ='Europe/Berlin'
+
+## ----- LESS -----
+# support color in less
+export LESS_TERMCAP_mb=$'\e[1;31m'
+export LESS_TERMCAP_md=$'\e[1;31m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[1;33;44m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[4;1;32m'
+export LESS_TERMCAP_mr=$'\e[7m'
+export LESS_TERMCAP_mh=$'\e[2m'
+export LESS_TERMCAP_ZN=$'\e[74m'
+export LESS_TERMCAP_ZV=$'\e[75m'
+export LESS_TERMCAP_ZO=$'\e[73m'
+export LESS_TERMCAP_ZW=$'\e[75m'
+
+## ----- Path -----
+typeset -U path
+path=("$HOME/.local/bin" "$HOME/bin" $path)
 
 # --------------- alias ---------------
 
@@ -30,17 +61,23 @@ alias -- -='cd -'
 
 ## ----- ls -----
 alias ls='ls --color=auto'
+alias l='ls'
 alias ll='ls -lah'
 alias la='ls -A'
 
 ## ----- git -----
-alias gs='git status'
+alias nb='git checkout -b" # new branch
 alias ga='git add'
+alias gb='git brach'
 alias gc='git commit'
-alias gp='git push'
-alias gl='git pull'
+alias gco='git checkout'
 alias gd='git diff'
+alias gi='git init'
+alias gu='git pull' # gu = git update
 alias glog='git log --oneline --graph --decorate'
+alias gp='git push'
+alias gr='git rev-parse --show-toplevel' # git root
+alias gs='git status'
 
 ## ----- editing qucik tools -----
 alias grep='grep --color=auto'
@@ -51,13 +88,12 @@ alias free='free -h'
 
 ## ----- system -----
 alias ports='ss -tulpn'
-alias myip='curl -s ifconfig.me'
+alias myip='curl -sS https://ysap.sh/ip'
 
 # --------------- Commands ---------------
 # User added commands
 
-## ----- mkdir -> cd -----
-# make dir then cd into it
+## ----- mkdir -> cd ----- make dir then cd into it
 mcd() {
   mkdir -p -- "$1" && cd -- "$1"
 }
@@ -76,12 +112,103 @@ extract() {
   esac
 }
 
-## ----- bakup file -----
+## ----- Colors -----
+# print all 256 color
+colors() {
+	local i
+	for i in {0..255}; do
+		printf '\e[38;5;%dmcolor %d\n' "$i" "$i"
+	done
+	printf '\e[0m'
+}
+
+## ----- copy -----
+# Copy stdin to clipboard.
+# Tries common copy methods until it succesed.
+copy() {
+	wl-copy 2>/dev/null ||
+	    xclip -selection clipboard 2>/dev/null
+}
+
+
+
+## ----- Backup File -----
 # make a quick backup copy of file
 bak() {
   for f in "$@"; do
     cp -r -- "$f" "$f.$(date +%s).bak"
   done
+}
+
+## ----- Dump Palette-----
+# Dump the colour palette
+dump-palette() {
+	local fd
+	exec {fd}<>/dev/tty || echo 'failed to open TTY'
+
+	local re='rgb:([0-9a-f]{4})\/([0-9a-f]{4})\/([0-9a-f]{4})'
+	local code s r g b
+	for code in 4\;{0..15} 10 11 12 17 19; do
+		# query the terminal for palette info
+		printf '\e]%s;?\e\\' "$code" >&$fd
+
+		# read the response into a string (removing escape chars)
+		read -rs -d '\' -u "$fd" s
+		s=${s//$'\e'}
+
+		if ! [[ $s =~ $re ]]; then
+			echo "$code = <failed>"
+			continue
+		fi
+
+		# parse the response
+		r=${match[1]}
+		g=${match[2]}
+		b=${match[3]}
+
+		r=$((16#$r / 257))
+		g=$((16#$g / 257))
+		b=$((16#$b / 257))
+
+		printf '%s = #%02x%02x%02x\n' "$code" "$r" "$g" "$b"
+	done
+	exec {fd}>&-
+}
+
+## ----- epoc -> human -----
+# Convert epoch to human readable (print current date if no args)
+epoch() {
+	local num=${1:--1}
+	printf '%(%B %d, %Y %-I:%M:%S %p %Z)T\n' "$num"
+}
+
+## ----- github open -----
+# open curent path or file in github
+gho() {
+	local file=$1
+	local remote=${2:-origin}
+
+	# get the git root dir, branch, and remote URL
+	local gr=$(git rev-parse --show-toplevel)
+	local branch=$(git rev-parse --abbrev-ref HEAD)
+	local url=$(git config --get "remote.$remote.url")
+
+	[[ -n $gr && -n $branch && -n $remote ]] || return 1
+
+	# construct the path
+	local path=${PWD/#$gr/}
+	[[ -n $file ]] && path+=/$file
+
+	# extract the username and repo name
+	local a
+	IFS=:/ read -r -a a <<< "$url"
+	local len=${#a[@]}
+	local user=${a[len-2]}
+	local repo=${a[len-1]%.git}
+
+	url="https://github.com/$user/$repo/tree/$branch$path"
+	echo "$url"
+	open "$url"
 }
 
 # --------------- Shortcuts ---------------
@@ -92,3 +219,103 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
 
+# --------------- PROMPT logic ---------------
+# Masjoity of this is gooten from YSAP
+setopt PROMPT_SUBST
+autoload -Uz add-zsh-hook
+
+## ----- Set Theme -----
+# change the prompt colors to a theme
+# there are 116 possible themes - themes are 0-115
+prompt-set-theme() {
+	local theme=${1:-0}
+	local j=1   # zsh arrays are 1-indexed
+	for ((i = theme; i <= 255; i += 30)); do
+		# %{ %} tells zsh the escape code is zero-width
+		PROMPT_COLORS[j]=$'%{\e[38;5;'${i}$'m%}'
+		((j++))
+	done
+}
+## ----- Set Theme -----
+# the initalize of the prompt.
+prompt-init() {
+	local red=$'%{\e[31m%}'
+	local reset=$'%{\e[0m%}'
+	local bold=$'%{\e[1m%}'
+
+	# get host info only once
+	local zonename=$(zonename 2>/dev/null)
+	local uname=$(uname | tr '[:upper:]' '[:lower:]')
+
+	# Construct the prompt:
+	# [(exit code)] <user> - <hostname> <uname> <cwd> [git branch] <$|#>
+
+	# exit code of last process
+	PS1='$(c=$?;((c!=0))&&echo "'"$red"'($c) '"$reset"'")'
+
+	# username (red for root)
+	PS1+='${PROMPT_COLORS[1]}'"$bold"
+	PS1+='$(((UID==0))&&echo "'"$red"'")%n'"$reset"' - '
+
+	# zonename (global zone warning)
+	if [[ $zonename == 'global' ]]; then
+		PS1+="$red$bold"'GZ:'"$reset"
+	fi
+
+	# hostname
+	PS1+='${PROMPT_COLORS[4]}%m '
+
+	# uname
+	PS1+='${PROMPT_COLORS[3]}'"$uname"' '
+
+	# cwd (%6~ replaces PROMPT_DIRTRIM=6)
+	PS1+='${PROMPT_COLORS[6]}%6~ '
+
+	# optional git branch
+	# THIS IS UNFORTUNATE LOL. i hate how long this line is, but i
+	# purposefully try to keep this as tight as possible because even just
+	# spacing it all out has a noticeable effect on speed.
+	PS1+='$(b=$(git rev-parse --abbrev-ref HEAD 2>/dev/null);[[ -n $b ]]'
+	PS1+='&&echo -n "${PROMPT_COLORS[3]}(${PROMPT_COLORS[4]}'
+	PS1+='git:$b${PROMPT_COLORS[3]}) ")'
+
+	# prompt character
+	PS1+='${PROMPT_COLORS[1]}%#'"$reset"' '
+
+	# initalize a basic theme just to ensure some colors are set
+	prompt-set-theme 0
+}
+
+## ----- update prompt -----
+# update the prompt every time it get drawn.
+prompt-update() {
+	local user=$USER
+	local host=${HOST%%.*}
+
+	# get the PWD from the prompt as that handles escaping dangerous chars
+	# for us
+	local s='%~'
+	local pwd=${(%)s}
+
+	# update title bar
+	local ssh=
+	[[ -n $SSH_CLIENT ]] && ssh='[ssh] '
+	printf '\e]0;%s%s@%s:%s\a' "$ssh" "$user" "$host" "$pwd"
+}
+
+PROMPT_COLORS=()
+add-zsh-hook precmd prompt-update
+
+prompt-init
+prompt-set-theme 24
+
+# --------------- SSH ---------------
+# set ssh keys
+if ! systemctl --user is-active --quiet ssh-agent.service; then
+    systemctl --user enable --now ssh-agent.service &>/dev/null
+fi
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
+if ! ssh-add -l &>/dev/null; then
+    ssh-add ~/.ssh/githubFedoraVM
+fi
