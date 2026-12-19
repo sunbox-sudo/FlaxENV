@@ -6,24 +6,33 @@ return {
             -- optional but recommended
             { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
         },
-        config = function()
-            require('telescope').setup({})
-
-            local builtin = require('telescope.builtin')
-            vim.keymap.set('n', '<leader>pf', builtin.find_files, {})
-            vim.keymap.set('n', '<C-p>', builtin.git_files, {})
-            vim.keymap.set('n', '<leader>pws', function()
-                local word = vim.fn.expand("<cword>")
-                builtin.grep_string({ search = word })
-            end)
-            vim.keymap.set('n', '<leader>pWs', function()
-                local word = vim.fn.expand("<cWORD>")
-                builtin.grep_string({ search = word })
-            end)
-            vim.keymap.set('n', '<leader>ps', function()
-                builtin.grep_string({ search = vim.fn.input("Grep > ") })
-            end)
-            vim.keymap.set('n', '<leader>vh', builtin.help_tags, {})
+        keys = {
+            { '<leader>ff', function() require('telescope.builtin').find_files() end, desc = 'Find files' },
+            { '<leader>fg', function() require('telescope.builtin').live_grep() end, desc = 'Live grep' },
+            { '<leader>fb', function() require('telescope.builtin').buffers() end, desc = 'Buffers' },
+            { '<leader>fh', function() require('telescope.builtin').help_tags() end, desc = 'Help tags' },
+        },
+        opts = {
+            defualt = {
+                mappings = {
+                    i = {
+                        ["<C-h>"] = "which_key",
+                    }
+                }
+            },
+            pickers = {},
+            extensions = {
+                fzf = {
+                    fuzzy = true,
+                    override_generic_sorter = true,
+                    override_file_sorter = true,
+                    case_mode = 'smart_case',
+                }
+            }
+        },
+        config = function (_, opts)
+            require('telescope').setup(opts)
+            pcall(require('telescope').load_extension, 'fzf')
         end
     }
 }
