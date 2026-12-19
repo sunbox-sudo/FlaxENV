@@ -1,8 +1,10 @@
 return {
     {
-        'nvim-telescope/telescope.nvim', version = 'v0.2.1',
+        'nvim-telescope/telescope.nvim',
+        version = 'v0.2.1',
         dependencies = {
             'nvim-lua/plenary.nvim',
+            'folke/trouble.nvim',
             -- optional but recommended
             { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
         },
@@ -28,31 +30,35 @@ return {
             { '<leader>gs', function() require('telescope.builtin').git_status() end, desc = 'Git: changed files' },
             { '<leader>gc', function() require('telescope.builtin').git_commits() end, desc = 'Git: commit history' },
         },
-        opts = {
-            defualt = {
-                mappings = {
-                    i = {
-                        ["<C-h>"] = "which_key",
-                        ['<C-t>'] = open_with_trouble,
+        opts = function()
+            local open_with_trouble = require('trouble.sources.telescope').open
+
+            return {
+                defaults = {
+                    mappings = {
+                        i = {
+                            ['<C-h>'] = 'which_key',
+                            ['<C-t>'] = open_with_trouble,
+                        },
+                        n = {
+                            ['<C-t>'] = open_with_trouble,
+                        },
                     },
-                    n = {
-                        ['<C-t>'] = open_with_trouble,
-                    }
-                }
-            },
-            pickers = {},
-            extensions = {
-                fzf = {
-                    fuzzy = true,
-                    override_generic_sorter = true,
-                    override_file_sorter = true,
-                    case_mode = 'smart_case',
-                }
+                },
+                pickers = {},
+                extensions = {
+                    fzf = {
+                        fuzzy = true,
+                        override_generic_sorter = true,
+                        override_file_sorter = true,
+                        case_mode = 'smart_case',
+                    },
+                },
             }
-        },
-        config = function (_, opts)
+        end,
+        config = function(_, opts)
             require('telescope').setup(opts)
             pcall(require('telescope').load_extension, 'fzf')
-        end
-    }
+        end,
+    },
 }
