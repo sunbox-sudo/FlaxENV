@@ -1,4 +1,4 @@
-vim.notify("config.init runned")
+dbg("config.init runned")
 
 require("config.set")
 require("config.remap")
