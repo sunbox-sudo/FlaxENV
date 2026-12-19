@@ -20,7 +20,7 @@ return {
                 lua = { "stylua" },
                 c = { "clang-format" },
                 rust = { "rustfmt" },
-                cs = { "csharpier" },
+                -- cs = { "csharpier" },
                 python = { "ruff_format" },
             }
         })
@@ -36,12 +36,12 @@ return {
         require("mason").setup()
         require("mason-lspconfig").setup({
             ensure_installed = {
-                "lua_ls",        -- Lua
-                "clangd",        -- C
+                "lua_ls", -- Lua
+                "clangd", -- C
                 "rust_analyzer", -- Rust
-                "omnisharp",     -- C#
-                "pyright",       -- Python (types, completion)
-                "ruff",          -- Python (linting)
+                -- "omnisharp", -- C#
+                "pyright", -- Python (types, completion)
+                "ruff", -- Python (linting)
             },
             handlers = {
                 function(server_name) -- default handler (optional)
