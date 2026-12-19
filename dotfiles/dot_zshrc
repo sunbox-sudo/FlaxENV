@@ -66,9 +66,9 @@ alias ll='ls -lah'
 alias la='ls -A'
 
 ## ----- git -----
-alias nb='git checkout -b" # new branch
+alias nb='git checkout -b' # new branch
 alias ga='git add'
-alias gb='git brach'
+alias gb='git branch'
 alias gc='git commit'
 alias gco='git checkout'
 alias gd='git diff'
@@ -176,11 +176,11 @@ dump-palette() {
 	exec {fd}>&-
 }
 
-## ----- epoc -> human -----
+## ----- epoch -> human -----
 # Convert epoch to human readable (print current date if no args)
 epoch() {
-	local num=${1:--1}
-	printf '%(%B %d, %Y %-I:%M:%S %p %Z)T\n' "$num"
+	local num=${1:-$(date +%s)}
+	date -d "@$num" '+%B %d, %Y %-I:%M:%S %p %Z'
 }
 
 ## ----- github open -----
@@ -209,7 +209,7 @@ gho() {
 
 	url="https://github.com/$user/$repo/tree/$branch$path"
 	echo "$url"
-	open "$url"
+	xdg-open "$url""$url"
 }
 
 # --------------- Shortcuts ---------------
