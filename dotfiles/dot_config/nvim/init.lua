@@ -1,2 +1,2 @@
-print("master init runed")
+vim.notifvim.notifyy("master.init runed")
 require("config.init")
