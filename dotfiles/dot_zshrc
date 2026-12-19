@@ -264,7 +264,9 @@ prompt-init() {
 	fi
 
 	# hostname
-	PS1+='${PROMPT_COLORS[4]}%m '
+	local h=${HOST%%.*}
+	h=${h#(#i)Linus-}
+	PS1+='${PROMPT_COLORS[4]}'"$h"' '
 
 	# uname
 	PS1+='${PROMPT_COLORS[3]}'"$uname"' '
