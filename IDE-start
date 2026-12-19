@@ -34,7 +34,7 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 	tmux select-pane -t "$P_SHELL"
 
 	# (1) EDITOR
-:	tmux new-window  -t "$SESSION" -c "$DIR" -n "editor"
+	tmux new-window  -t "$SESSION" -c "$DIR" -n "editor"
 	tmux send-keys -t "$SESSION:editor" "nvim ." C-m
 
 	# (2) LOCAL
