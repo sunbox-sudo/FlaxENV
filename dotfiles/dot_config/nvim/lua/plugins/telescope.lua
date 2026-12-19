@@ -1,6 +1,6 @@
 return {
     {
-    'nvim-telescope/telescope.nvim', version = 'stable',
+    'nvim-telescope/telescope.nvim', version = 'Latest',
     dependencies = {
         'nvim-lua/plenary.nvim',
         -- optional but recommended
