@@ -113,6 +113,25 @@ extract() {
   esac
 }
 
+## ----- Check Name -----
+#chekc the anem to se if it safe to have as an alias or funtion
+checkname() {
+  local n="$1" found=0
+  [[ -z $n ]] && { echo "usage: checkname <name>"; return 2 }
+
+  (( $+aliases[$n] ))   && { echo "alias:          $n -> ${aliases[$n]}"; found=1 }
+  (( $+galiases[$n] ))  && { echo "global alias:   $n -> ${galiases[$n]}"; found=1 }
+  (( $+saliases[$n] ))  && { echo "suffix alias:   $n -> ${saliases[$n]}"; found=1 }
+  (( $+functions[$n] )) && { echo "function:       $n"; found=1 }
+  (( $+builtins[$n] ))  && { echo "builtin:        $n"; found=1 }
+  (( $+reswords[$n] ))  && { echo "reserved word:  $n"; found=1 }
+  (( $+commands[$n] ))  && { echo "executable:     ${commands[$n]}"; found=1 }
+  (( $+parameters[$n] )) && { echo "variable:       $n (type: ${parameters[$n]})"; found=1 }
+
+  (( found )) || echo "'$n' is free"
+  return $found
+}
+
 ## ----- Colors -----
 # print all 256 color
 colors() {
