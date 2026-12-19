@@ -59,12 +59,7 @@ _neovim_install_configure() {
 		return 0
 	fi
 
-	[[ -d "${dest}" ]] && log_run mv "${dest}" "${dest}.bak.$(date +%s)"
 	log_run mkdir -p "${HOME}/.config"
-	log_run ln -s "${src}" "${dest}"
-
-	# log_run git clone https://github.com/LazyVim/starter ~/.config/nvim
-	# log_run rm -rf ~/.config/nvim/.git
 }
 
 # -----------------------------------------------------------------------------
