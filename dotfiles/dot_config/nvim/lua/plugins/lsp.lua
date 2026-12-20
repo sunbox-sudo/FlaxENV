@@ -24,6 +24,11 @@ return {
                 python = { "ruff_format" },
             }
         })
+
+        vim.keymap.set({ "n", "v" }, "<leader>cf", function()
+            require("conform").format({ lsp_format = "fallback" })
+        end, { desc = "Format buffer" })
+
         local cmp = require('cmp')
         local cmp_lsp = require("cmp_nvim_lsp")
         local capabilities = vim.tbl_deep_extend(
