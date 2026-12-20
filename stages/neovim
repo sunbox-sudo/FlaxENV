@@ -63,7 +63,7 @@ _neovim_install_configure() {
 }
 
 _neovim_install_plugins() {
-	pkg_install tree-sitter-cli
+	pkg_install tree-sitter-cli nodejs npm
 }
 
 # -----------------------------------------------------------------------------
