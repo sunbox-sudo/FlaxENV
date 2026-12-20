@@ -1,8 +1,8 @@
 vim.g.debug_config = false
 
-local function dbg(msg)
+_D.dbg = function (msg, level)
     if vim.g.debug_config then
-        dbg(msg)
+        vim.notify(msg, level)
     end
 end
 
