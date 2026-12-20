@@ -81,7 +81,7 @@ alias gs='git status'
 
 ## ----- editing qucik tools -----
 alias grep='grep --color=auto'
-alias v=nvim
+alias v="$EDITOR"
 alias df='df -h'
 alias du='du -h'
 alias free='free -h'
