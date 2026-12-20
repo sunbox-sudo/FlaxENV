@@ -74,4 +74,5 @@ _neovim_install_plugins() {
 stage_run() {
 	_neovim_install_packages
 	_neovim_install_configure
+	_neovim_install_plugins
 }
