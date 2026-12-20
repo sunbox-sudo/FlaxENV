@@ -62,6 +62,10 @@ _neovim_install_configure() {
 	log_run mkdir -p "${HOME}/.config"
 }
 
+_neovim_install_plugins() {
+	pkg_install tree-sitter-cli nodejs npm
+}
+
 # -----------------------------------------------------------------------------
 # stage_run
 #   The entry point fedora-env calls. Keep it short: it just calls the helpers
@@ -70,4 +74,5 @@ _neovim_install_configure() {
 stage_run() {
 	_neovim_install_packages
 	_neovim_install_configure
+	_neovim_install_plugins
 }
