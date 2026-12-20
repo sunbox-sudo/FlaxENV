@@ -2,6 +2,7 @@ dbg("config.init runned")
 
 require("config.set")
 require("config.remap")
+require("config.lazy")
 
 -- ts (tabstop)
 -- Uses https://github.com/bahamas10/tabstop for change tabstops.
