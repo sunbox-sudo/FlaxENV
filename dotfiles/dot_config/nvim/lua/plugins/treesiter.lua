@@ -3,7 +3,7 @@ return {
   lazy = false,
   build = ":TSUpdate",
   config = function()
-    require("nvim-treesitter").install(require("languages").parsers)
+    require("nvim-treesitter").install(require("lang").parsers)
 
     vim.api.nvim_create_autocmd("FileType", {
       callback = function(args)
