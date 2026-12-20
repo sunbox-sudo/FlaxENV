@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# =============================================================================
+# stages/_template.sh - template for a FedoraENV stage
+# =============================================================================
+# HOW A STAGE RUNS
+#   fedora-env SOURCES this file and then calls stage_run. It has already
+#   printed the stage heading, so do not print one yourself.
+#   Everything from lib/ is available: log_*, check_*, pkg_*, reboot_*.
+#   Per-machine settings from the profile (e.g. HAS_NVIDIA=0) are plain
+#   variables here.
+#
+# RULES FOR A GOOD STAGE
+#   - Idempotent: running it twice must give the same result and no errors.
+#     Check before you change something, skip with a log_info when it is done.
+#   - Define ONLY functions at the top level. Nothing runs when sourced.
+#   - stage_run is the one entry point. Put real work in helper functions
+#     named _hyprland_something, because all stages share one namespace.
+#   - Use "local" for variables inside functions.
+#   - Run commands that write output through log_run, so they land in the log.
+#   - Stop with log_die when the stage cannot continue. Do not carry on half done.
+#   - Need a reboot afterwards? reboot_request "why".
+#   - Do not call "exit" and do not change "set -e". The main script owns both.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# _hyprland_install_packages
+# Install hyprlad & dependencis
+# -----------------------------------------------------------------------------
+_hyprland_install_packages() {
+	pkg_install \
+		hyprland \
+		wl-clipboard \
+		xorg-xwayland \
+		wayland \
+		wayland-protocols \
+		mesa \
+		pipewire \
+		libpulse \
+		playerctl \
+		brightnessctl \
+		wireplumber \
+		pipewire-pulse \
+		xdg-desktop-portal-hyprland
+}
+
+# -----------------------------------------------------------------------------
+# _hyprland_enable
+# Enables servieces e.g. pipewire
+# -----------------------------------------------------------------------------
+_hyprland_enable() {
+	local unit
+	for unit in pipewire pipewire-pulse wireplumber; do
+		if systemctl --user is-enabled --quiet "$unit" 2>/dev/null; then
+			log_info "$unit already enabled, skipping"
+		else
+			log_run systemctl --user enable "$unit" \
+				|| log_warn "could not enable $unit (no user session?)"
+		fi
+	done
+}
+
+# -----------------------------------------------------------------------------
+# stage_run
+#   The entry point flax-env calls. Keep it short: it just calls the helpers
+#   in order, so it reads like a table of contents.
+# -----------------------------------------------------------------------------
+stage_run() {
+	_hyprland_install_packages
+	_hyprland_enable
+}
